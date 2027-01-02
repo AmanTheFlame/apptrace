@@ -7,20 +7,6 @@ plugins {
     id("maven-publish")
 }
 
-publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            groupId = rootProject.extra["apptraceGroup"] as String
-            artifactId = project.name
-            version = rootProject.extra["apptraceVersionName"] as String
-
-            afterEvaluate {
-                from(components["release"])
-            }
-        }
-    }
-}
-
 android {
     namespace = "com.apptrace"
     compileSdk = rootProject.extra["apptraceCompileSdk"] as Int
@@ -31,10 +17,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-
-
-
-
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
 
     buildFeatures {
         compose = true
@@ -47,6 +34,19 @@ android {
 
     kotlinOptions {
         jvmTarget = (rootProject.extra["apptraceJavaVersion"] as JavaVersion).toString()
+    }
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            create<MavenPublication>("release") {
+                groupId = rootProject.extra["apptraceGroup"] as String
+                artifactId = "apptrace-android"
+                version = rootProject.extra["apptraceVersionName"] as String
+                from(components["release"])
+            }
+        }
     }
 }
 

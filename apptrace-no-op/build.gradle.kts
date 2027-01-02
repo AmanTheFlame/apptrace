@@ -8,20 +8,6 @@ plugins {
 val compileSdkVer = providers.gradleProperty("APPTRACE_COMPILE_SDK").get().toInt()
 val minSdkVer = providers.gradleProperty("APPTRACE_MIN_SDK").get().toInt()
 
-publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            groupId = rootProject.extra["apptraceGroup"] as String
-            artifactId = project.name
-            version = rootProject.extra["apptraceVersionName"] as String
-
-            afterEvaluate {
-                from(components["release"])
-            }
-        }
-    }
-}
-
 android {
     namespace = "com.apptrace.noop"
     compileSdk = compileSdkVer
@@ -29,6 +15,12 @@ android {
     defaultConfig {
         minSdk = minSdkVer
         consumerProguardFiles("consumer-rules.pro")
+    }
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
     }
 
     buildFeatures {
@@ -42,6 +34,19 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            create<MavenPublication>("release") {
+                groupId = rootProject.extra["apptraceGroup"] as String
+                artifactId = "apptrace-no-op"
+                version = rootProject.extra["apptraceVersionName"] as String
+                from(components["release"])
+            }
+        }
     }
 }
 

@@ -34,6 +34,7 @@ val minSdkVer: Int =
 val targetSdkVer: Int =
     ((findProperty("APPTRACE_TARGET_SDK") as String?)
         ?: libs.versions.targetSdk.get()).toInt()
+
 extra["apptraceGroup"] = publishGroupId
 extra["apptraceVersionName"] = publishVersionName
 extra["apptraceVersionCode"] = publishVersionCode
@@ -45,28 +46,14 @@ extra["apptraceJavaVersion"] = JavaVersion.toVersion((findProperty("APPTRACE_JAV
 subprojects {
     group = publishGroupId
     version = publishVersionName
-    if (name != "Android" && name != "IOS") {
-        apply(plugin = "maven-publish")
-        plugins.withId("com.android.library") {
-            extensions.configure<com.android.build.api.dsl.LibraryExtension> {
-                publishing {
-                    singleVariant("release") {
-                        withSourcesJar()
-                    }
-                }
-            }
-            afterEvaluate {
-                extensions.configure<PublishingExtension> {
-                    if (publications.findByName("release") == null) {
-                        publications.register<MavenPublication>("release") {
-                            groupId = publishGroupId
-                            artifactId = project.name
-                            version = publishVersionName
-                            from(components["release"])
-                        }
-                    }
-                }
-            }
-        }
-    }
+}
+
+// JitPack entry lifecycle task
+tasks.register("install") {
+    description = "Installs intended public SDK artifacts into local Maven repository for JitPack"
+    group = "publishing"
+    dependsOn(
+        ":apptrace:publishToMavenLocal",
+        ":apptrace-no-op:publishToMavenLocal"
+    )
 }
