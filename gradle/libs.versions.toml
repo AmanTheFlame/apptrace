@@ -1,7 +1,4 @@
 [versions]
-apptrace = "0.0.2"
-apptraceCode = "2"
-apptraceGroup = "com.github.AmanTheFlame"
 compileSdk = "35"
 minSdk = "24"
 targetSdk = "35"
@@ -25,7 +22,6 @@ espresso = "3.6.1"
 webkit = "1.18.0"
 
 [libraries]
-apptrace = { module = "com.github.AmanTheFlame:apptrace", version.ref = "apptrace" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }

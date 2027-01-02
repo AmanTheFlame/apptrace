@@ -10,30 +10,22 @@ plugins {
 }
 
 val publishGroupId: String =
-    (findProperty("APPTRACE_GROUP") as String?)
-        ?: (findProperty("GROUP") as String?)
-        ?: libs.versions.apptraceGroup.get()
+    (findProperty("APPTRACE_GROUP") as? String) ?: "com.github.AmanTheFlame"
 
 val publishVersionName: String =
-    (findProperty("APPTRACE_VERSION_NAME") as String?)
-        ?: (findProperty("VERSION") as String?)
-        ?: libs.versions.apptrace.get()
+    (findProperty("APPTRACE_VERSION_NAME") as? String) ?: "0.0.2"
 
 val publishVersionCode: Int =
-    ((findProperty("APPTRACE_VERSION_CODE") as String?)
-        ?: libs.versions.apptraceCode.get()).toInt()
+    ((findProperty("APPTRACE_VERSION_CODE") as? String) ?: "2").toInt()
 
 val compileSdkVer: Int =
-    ((findProperty("APPTRACE_COMPILE_SDK") as String?)
-        ?: libs.versions.compileSdk.get()).toInt()
+    ((findProperty("APPTRACE_COMPILE_SDK") as? String) ?: "35").toInt()
 
 val minSdkVer: Int =
-    ((findProperty("APPTRACE_MIN_SDK") as String?)
-        ?: libs.versions.minSdk.get()).toInt()
+    ((findProperty("APPTRACE_MIN_SDK") as? String) ?: "24").toInt()
 
 val targetSdkVer: Int =
-    ((findProperty("APPTRACE_TARGET_SDK") as String?)
-        ?: libs.versions.targetSdk.get()).toInt()
+    ((findProperty("APPTRACE_TARGET_SDK") as? String) ?: "35").toInt()
 
 extra["apptraceGroup"] = publishGroupId
 extra["apptraceVersionName"] = publishVersionName
