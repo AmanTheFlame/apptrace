@@ -141,6 +141,7 @@ public enum AppTrace {
         enableCrashHandler: Bool = true,
         enableHangWatchdog: Bool = true
     ) {
+        #if DEBUG
         self.config = config
         container.logRepository.maxLogs = config.maxLogs
 
@@ -198,8 +199,12 @@ public enum AppTrace {
         #if canImport(UIKit)
         if config.autoTrackViewControllers { AppTraceScreenTracker.install() }
         #endif
-        refreshDbTables()
+        #else
+        // Release build 100% No-Op! iOS developers simply call AppTrace.start()
+        #endif
     }
+
+    public static func refreshDbTables() {
 
     public static func logEvent(title: String, subtitle: String = "", meta: String = "Analytics", details: String? = nil) {
         container.eventRepository.add(TraceEvent(type: .event, title: title, subtitle: subtitle, meta: meta, details: details))
