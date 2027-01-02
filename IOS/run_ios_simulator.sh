@@ -18,10 +18,10 @@ if [ -n "$DEVICE_ID" ]; then
 fi
 
 echo "Building AppTrace for iOS Simulator..."
-xcodebuild -project IOS/AppTrace.xcodeproj -scheme AppTraceApp -sdk iphonesimulator -destination "id=$DEVICE_ID" build
+xcodebuild -project IOS/AppTrace.xcodeproj -scheme IOSApp -sdk iphonesimulator -destination "id=$DEVICE_ID" build
 
-APP_PATH=$(xcodebuild -project IOS/AppTrace.xcodeproj -scheme AppTraceApp -sdk iphonesimulator -destination "id=$DEVICE_ID" -showBuildSettings | grep -E "^\s*TARGET_BUILD_DIR =" | cut -d= -f2 | xargs)
-APP_NAME=$(xcodebuild -project IOS/AppTrace.xcodeproj -scheme AppTraceApp -sdk iphonesimulator -destination "id=$DEVICE_ID" -showBuildSettings | grep -E "^\s*FULL_PRODUCT_NAME =" | cut -d= -f2 | xargs)
+APP_PATH=$(xcodebuild -project IOS/AppTrace.xcodeproj -scheme IOSApp -sdk iphonesimulator -destination "id=$DEVICE_ID" -showBuildSettings | grep -E "^\s*TARGET_BUILD_DIR =" | cut -d= -f2 | xargs)
+APP_NAME=$(xcodebuild -project IOS/AppTrace.xcodeproj -scheme IOSApp -sdk iphonesimulator -destination "id=$DEVICE_ID" -showBuildSettings | grep -E "^\s*FULL_PRODUCT_NAME =" | cut -d= -f2 | xargs)
 
 FULL_APP_PATH="$APP_PATH/$APP_NAME"
 echo "Installing $FULL_APP_PATH on simulator $DEVICE_ID..."
