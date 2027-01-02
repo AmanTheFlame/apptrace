@@ -15,12 +15,13 @@
 
 ## Supported Ecosystems
 
-| Platform / Framework | Tech Stack | Integration | Package |
+| Platform / Framework | Tech Stack | Integration | Package Coordinates |
 |---|---|---|---|
-| **Android** | Kotlin 2.x + Jetpack Compose | Gradle Plugin, OkHttp Interceptor, Version Catalog | `com.github.AmanTheFlame:apptrace` |
+| **Android (Native)** | Kotlin 2.x + Jetpack Compose | Gradle Plugin, OkHttp Interceptor, Version Catalog | `com.github.AmanTheFlame:apptrace-android` |
+| **Android (No-Op)** | Zero-Overhead Release Target | Gradle Version Catalog (`releaseImplementation`) | `com.github.AmanTheFlame:apptrace-no-op` |
 | **iOS** | Swift + SwiftUI | Swift Package Manager (SPM), `URLProtocol`, Static Framework | `AppTrace` SPM Package |
-| **Kotlin Multiplatform** | `commonMain` + `androidMain` + `iosMain` | KMP Source Sets (`:core:common`, `:domain`, `:data`) | `:apptrace` |
-| **Flutter** | Dart + Flutter Material/Cupertino | `pub.dev` package with HTTP & Dio interceptors | [`apptrace_flutter`](https://pub.dev/packages/apptrace_flutter) |
+| **Kotlin Multiplatform** | `commonMain` + `androidMain` + `iosMain` | KMP Source Sets (`:core:common`, `:domain`, `:data`) | `com.github.AmanTheFlame:apptrace-kmp` |
+| **Flutter** | Dart + Flutter Material/Cupertino | `pub.dev` package with HTTP & Dio interceptors | [`apptrace`](https://pub.dev/packages/apptrace) |
 
 ---
 
@@ -117,7 +118,7 @@ apptrace = "0.0.1"
 apptrace-compose = { id = "com.apptrace.compose-tracker", version.ref = "apptrace" }
 
 [libraries]
-apptrace-debug = { group = "com.github.AmanTheFlame", name = "apptrace", version.ref = "apptrace" }
+apptrace-debug = { group = "com.github.AmanTheFlame", name = "apptrace-android", version.ref = "apptrace" }
 apptrace-noop = { group = "com.github.AmanTheFlame", name = "apptrace-no-op", version.ref = "apptrace" }
 ```
 
@@ -136,7 +137,7 @@ dependencies {
 
 ### Zero Bytes in Release (Debug-Only)
 
-Using `debugImplementation` + `releaseImplementation(libs.apptrace.noop)` ensures **0 bytes of inspector UI, 0 permissions, and 0 memory overhead** ship in release APKs.
+Using `debugImplementation(libs.apptrace.debug)` + `releaseImplementation(libs.apptrace.noop)` ensures **0 bytes of inspector UI, 0 permissions, and 0 memory overhead** ship in release APKs.
 
 ---
 
@@ -148,7 +149,7 @@ Add the AppTrace package dependency to your `Package.swift` or Xcode project:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/AmanTheFlame/apptrace.git", branch: "main")
+    .package(url: "https://github.com/AmanTheFlame/apptrace.git", exact: "0.0.1")
 ]
 ```
 
@@ -163,6 +164,7 @@ import AppTrace
 @main
 struct AppTraceSampleApp: App {
     init() {
+        // Internal #if DEBUG guard ensures zero overhead in release builds automatically
         AppTrace.start()
     }
 
@@ -278,7 +280,7 @@ AppTrace.logCrash(exception, stackTrace: stack);
 Maintained and developed by **Amanullah Sarker** ([@AmanTheFlame](https://github.com/AmanTheFlame)).
 
 - **GitHub:** [github.com/AmanTheFlame/apptrace](https://github.com/AmanTheFlame/apptrace)
-- **Flutter Package:** [pub.dev/packages/apptrace_flutter](https://pub.dev/packages/apptrace_flutter)
+- **Flutter Package:** [pub.dev/packages/apptrace](https://pub.dev/packages/apptrace)
 - **Flutter GitHub Repository:** [github.com/AmanTheFlame/apptrace-flutter](https://github.com/AmanTheFlame/apptrace-flutter)
 
 ---
@@ -287,7 +289,8 @@ Maintained and developed by **Amanullah Sarker** ([@AmanTheFlame](https://github
 
 ```bash
 # Android & KMP
-./gradlew testDebugUnitTest :apptrace:verifyPublicApi
+./gradlew install
+./gradlew :apptrace:testDebugUnitTest :apptrace:verifyPublicApi
 ./gradlew :Android:assembleDebug
 ./gradlew :Android:assembleRelease
 ./gradlew :IOS:assemble
