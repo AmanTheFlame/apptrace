@@ -1,4 +1,4 @@
 jdk:
   - openjdk17
 before_install:
-  - ./gradlew publishToMavenLocal
+  - ./gradlew :apptrace:publishToMavenLocal :apptrace-no-op:publishToMavenLocal
