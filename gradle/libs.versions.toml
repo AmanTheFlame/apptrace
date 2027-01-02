@@ -1,6 +1,6 @@
 [versions]
-apptrace = "0.0.1"
-apptraceCode = "1"
+apptrace = "0.0.2"
+apptraceCode = "2"
 apptraceGroup = "com.github.AmanTheFlame"
 compileSdk = "35"
 minSdk = "24"
