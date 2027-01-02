@@ -12,6 +12,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
+import com.apptrace.core.common.version.AppTraceVersion
+
 /**
  * Exports captured network traffic and events as HAR 1.2 JSON, session bundles,
  * or human-readable bug summaries.
@@ -28,7 +30,7 @@ object HarFormatter {
                 put("version", "1.2")
                 putJsonObject("creator") {
                     put("name", "App Trace KMP")
-                    put("version", "0.0.1")
+                    put("version", AppTraceVersion.NAME)
                 }
                 put("entries", buildJsonArray {
                     logs.forEach { log ->
