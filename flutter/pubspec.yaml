@@ -1,0 +1,30 @@
+name: apptrace
+description: Debug-only on-device network, crash, ANR, and event inspector for Flutter apps powered by AppTrace KMP.
+version: 0.0.1
+homepage: https://github.com/AmanTheFlame/apptrace
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  riverpod_generator: ^2.4.0
+  build_runner: ^2.4.8
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.apptrace.flutter
+        pluginClass: AppTraceFlutterPlugin
+      ios:
+        pluginClass: AppTraceFlutterPlugin

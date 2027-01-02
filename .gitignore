@@ -1,0 +1,88 @@
+# =====================================================================
+# AppTrace Multiplatform Monorepo .gitignore
+# Covers Android, iOS, Kotlin Multiplatform (KMP), Flutter, and Xcode
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. Gradle, Kotlin & Build Outputs
+# ---------------------------------------------------------------------
+.gradle/
+.kotlin/
+build/
+**/build/
+.index-build/
+*.apk
+*.aab
+*.dex
+*.class
+*.klib
+*.hprof
+captures/
+
+# ---------------------------------------------------------------------
+# 2. IDE & Editor Configuration
+# ---------------------------------------------------------------------
+.idea/*
+!.idea/runConfigurations/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ---------------------------------------------------------------------
+# 3. Flutter & Dart Build / Ephemeral Files
+# ---------------------------------------------------------------------
+.dart_tool/
+**/.dart_tool/
+.packages
+.pub/
+**/.pub/
+.pub-cache/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/ephemeral/
+**/Generated.xcconfig
+**/flutter_export_environment.sh
+**/Flutter.podspec
+**/GeneratedPluginRegistrant.h
+**/GeneratedPluginRegistrant.m
+
+# ---------------------------------------------------------------------
+# 4. iOS, Swift & Xcode
+# ---------------------------------------------------------------------
+.build/
+DerivedData/
+xcuserdata/
+**/xcuserdata/
+*.xcworkspace
+**/project.xcworkspace/
+Pods/
+**/Pods/
+.swiftpm/
+
+# ---------------------------------------------------------------------
+# 5. Security & Sensitive Local Properties
+# ---------------------------------------------------------------------
+local.properties
+**/local.properties
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
+
+# ---------------------------------------------------------------------
+# 6. Agent Internal Notes & Skills
+# ---------------------------------------------------------------------
+.agents/
+.agents/skills/
+.artifacts/
+AGENTS.md

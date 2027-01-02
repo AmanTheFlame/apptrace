@@ -1,0 +1,45 @@
+package com.apptrace.feature.db.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.apptrace.core.ui.theme.AppTracePalette
+import com.apptrace.feature.inspector.mvi.InspectorIntent
+import com.apptrace.feature.inspector.mvi.InspectorState
+import com.apptrace.feature.inspector.utils.InspectorActivityHolder
+
+/**
+ * Stateful Route for the Database tab.
+ * Owns [DatabaseViewModel] and triggers DB auto-refresh; delegates pure UI to [DatabaseContent].
+ */
+@Composable
+fun DatabaseTab(
+    state: InspectorState,
+    palette: AppTracePalette,
+    onIntent: (intent: InspectorIntent) -> Unit,
+    viewModel: DatabaseViewModel = viewModel(),
+) {
+    LaunchedEffect(key1 = Unit) {
+        InspectorActivityHolder.onRefreshDb?.invoke()
+    }
+    val localDbTables = remember(key1 = state.dbTables) {
+        viewModel.localDbTables(tables = state.dbTables)
+    }
+    val preferenceTables = remember(key1 = state.dbTables) {
+        viewModel.preferenceTables(tables = state.dbTables)
+    }
+
+    DatabaseContent(
+        localDbTables = localDbTables,
+        preferenceTables = preferenceTables,
+        initialTabIndex = state.activeDbTab,
+        dbSearch = state.dbSearch,
+        isLoading = state.isDbLoading,
+        palette = palette,
+        onRefreshDb = { InspectorActivityHolder.onRefreshDb?.invoke() },
+        onTabChanged = { index -> onIntent(InspectorIntent.SelectDbTab(index = index)) },
+        onEvent = viewModel::onEvent,
+        onIntent = onIntent,
+    )
+}

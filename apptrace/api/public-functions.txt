@@ -1,0 +1,25 @@
+# Keep sorted. Update intentionally when public AppTrace API changes.
+Overlay
+addMockRule
+clearAll
+clearDbTable
+hasNotificationPermission
+init
+logAnr
+logCrash
+logEvent
+okhttpInterceptor
+openAsBubble
+openInspector
+pruneExpiredLogs
+recordScreen
+refreshDbTables
+refreshNotification
+registerDbTable
+removeMockRule
+requestNotificationPermission
+setOnCrashListener
+shutdown
+toggleMockRule
+trackRecomposition
+watchLeak

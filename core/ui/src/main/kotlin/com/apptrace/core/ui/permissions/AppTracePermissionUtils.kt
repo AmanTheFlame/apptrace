@@ -1,0 +1,160 @@
+package com.apptrace.core.ui.permissions
+
+import android.Manifest
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.FragmentActivity
+import com.apptrace.core.ui.permissions.overlay.OverlayManualInstructionProvider
+import com.apptrace.core.ui.permissions.overlay.OverlayPermissionNavigator
+import com.apptrace.core.ui.permissions.overlay.OverlayPermissionResult
+
+/**
+ * Helper utilities for checking and opening Android system Settings screens
+ * for AppTrace notification and display-over-other-apps permissions.
+ */
+object AppTracePermissionUtils {
+    const val BIOMETRIC_AUTHENTICATORS: Int =
+        BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+
+    /** True when notifications are permitted (API 33+ runtime permission + OS toggle). */
+    fun hasNotificationPermission(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) return false
+        }
+        return NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    /** True when the app is allowed to draw over other apps. */
+    fun canDrawOverlays(context: Context): Boolean {
+        return OverlayPermissionNavigator.isPermissionGranted(context)
+    }
+
+    /** Opens the system notification settings for this app (or App Details fallback). */
+    fun openNotificationSettings(context: Context) {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            }
+        } else {
+            appDetailsIntent(context)
+        }
+        launchSafely(context, intent)
+    }
+
+    /**
+     * Opens Android's "Display over other apps" settings screen safely for the host app
+     * with fallback intents, debouncing, and guidance instructions for Android 11+.
+     *
+     * @return true if a settings activity was successfully launched, false if permission was already granted or launch failed.
+     */
+    fun openOverlaySettings(context: Context): Boolean {
+        val result = OverlayPermissionNavigator.navigateToOverlaySettings(context)
+        return result != OverlayPermissionResult.ALREADY_GRANTED &&
+                result != OverlayPermissionResult.NAVIGATION_FAILED &&
+                result != OverlayPermissionResult.NO_SETTINGS_HANDLER
+    }
+
+    /** Opens Android's "Display over other apps" settings screen returning structured result. */
+    fun openOverlaySettingsWithResult(context: Context): OverlayPermissionResult {
+        return OverlayPermissionNavigator.navigateToOverlaySettings(context)
+    }
+
+    /** Returns localized manual navigation steps for this device's manufacturer. */
+    fun getOverlayManualInstructions(context: Context): String {
+        return OverlayManualInstructionProvider.getInstructions(context)
+    }
+
+    fun biometricAvailability(context: Context): Int {
+        return BiometricManager.from(context).canAuthenticate(BIOMETRIC_AUTHENTICATORS)
+    }
+
+    fun canAuthenticateBiometric(context: Context): Boolean {
+        return biometricAvailability(context) == BiometricManager.BIOMETRIC_SUCCESS
+    }
+
+    /**
+     * Prompts biometric / device credential authentication using the hosting [FragmentActivity]
+     * unwrapped through any [ContextWrapper] (e.g. localization wrappers).
+     */
+    fun authenticateBiometric(
+        context: Context,
+        title: String,
+        subtitle: String,
+        fallbackError: String,
+        onSuccess: () -> Unit,
+        onCancel: () -> Unit = {},
+        onError: (message: String) -> Unit = {},
+    ) {
+        val activity = context.findFragmentActivity()
+        if (activity == null) {
+            onError(fallbackError)
+            return
+        }
+        val executor = ContextCompat.getMainExecutor(activity)
+        val prompt = BiometricPrompt(
+            activity,
+            executor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    super.onAuthenticationSucceeded(result)
+                    onSuccess()
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    super.onAuthenticationError(errorCode, errString)
+                    if (
+                        errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                        errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                        errorCode == BiometricPrompt.ERROR_CANCELED
+                    ) {
+                        onCancel()
+                        return
+                    }
+                    onError(errString.toString())
+                }
+
+                override fun onAuthenticationFailed() {
+                    super.onAuthenticationFailed()
+                    onError(fallbackError)
+                }
+            },
+        )
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(title)
+            .setSubtitle(subtitle)
+            .setAllowedAuthenticators(BIOMETRIC_AUTHENTICATORS)
+            .setConfirmationRequired(false)
+            .build()
+        prompt.authenticate(promptInfo)
+    }
+
+    private tailrec fun Context.findFragmentActivity(): FragmentActivity? = when (this) {
+        is FragmentActivity -> this
+        is ContextWrapper -> baseContext.findFragmentActivity()
+        else -> null
+    }
+
+    private fun appDetailsIntent(context: Context): Intent =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = android.net.Uri.fromParts("package", context.packageName, null)
+        }
+
+    private fun launchSafely(context: Context, intent: Intent) {
+        if (context !is android.app.Activity) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { context.startActivity(intent) }
+    }
+}
