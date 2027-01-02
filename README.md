@@ -118,8 +118,12 @@ apptrace = "0.0.1"
 apptrace-compose = { id = "com.apptrace.compose-tracker", version.ref = "apptrace" }
 
 [libraries]
+# Standard JitPack / Maven Central Coordinates
 apptrace-debug = { group = "com.github.AmanTheFlame", name = "apptrace-android", version.ref = "apptrace" }
 apptrace-noop = { group = "com.github.AmanTheFlame", name = "apptrace-no-op", version.ref = "apptrace" }
+
+# Alternative Multi-Module JitPack Notation:
+# group = "com.github.AmanTheFlame.apptrace", name = "apptrace-android"
 ```
 
 ### Build Configuration (`app/build.gradle.kts`)
