@@ -11,9 +11,9 @@ val minSdkVer = providers.gradleProperty("APPTRACE_MIN_SDK").get().toInt()
 publishing {
     publications {
         create<MavenPublication>("maven") {
-            groupId = "com.github.AmanTheFlame"
-            artifactId = "apptrace-no-op"
-            version = "0.0.1"
+            groupId = rootProject.extra["apptraceGroup"] as String
+            artifactId = project.name
+            version = rootProject.extra["apptraceVersionName"] as String
 
             afterEvaluate {
                 from(components["release"])
