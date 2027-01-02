@@ -2,10 +2,25 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("maven-publish")
 }
 
 val compileSdkVer = providers.gradleProperty("APPTRACE_COMPILE_SDK").get().toInt()
 val minSdkVer = providers.gradleProperty("APPTRACE_MIN_SDK").get().toInt()
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            groupId = "com.github.AmanTheFlame"
+            artifactId = "apptrace-no-op"
+            version = "0.0.1"
+
+            afterEvaluate {
+                from(components["release"])
+            }
+        }
+    }
+}
 
 android {
     namespace = "com.apptrace.noop"

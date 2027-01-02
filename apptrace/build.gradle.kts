@@ -7,6 +7,20 @@ plugins {
     id("maven-publish")
 }
 
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            groupId = "com.github.AmanTheFlame"
+            artifactId = "apptrace"
+            version = "0.0.1"
+
+            afterEvaluate {
+                from(components["release"])
+            }
+        }
+    }
+}
+
 android {
     namespace = "com.apptrace"
     compileSdk = rootProject.extra["apptraceCompileSdk"] as Int
