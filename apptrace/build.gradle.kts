@@ -42,6 +42,12 @@ afterEvaluate {
         publications {
             create<MavenPublication>("release") {
                 groupId = rootProject.extra["apptraceGroup"] as String
+                artifactId = "apptrace"
+                version = rootProject.extra["apptraceVersionName"] as String
+                from(components["release"])
+            }
+            create<MavenPublication>("android") {
+                groupId = rootProject.extra["apptraceGroup"] as String
                 artifactId = "apptrace-android"
                 version = rootProject.extra["apptraceVersionName"] as String
                 from(components["release"])
