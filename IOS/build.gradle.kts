@@ -50,7 +50,7 @@ android {
     compileSdk = compileSdkVer
     defaultConfig { minSdk = minSdkVer }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = rootProject.extra["apptraceJavaVersion"] as JavaVersion
+        targetCompatibility = rootProject.extra["apptraceJavaVersion"] as JavaVersion
     }
 }

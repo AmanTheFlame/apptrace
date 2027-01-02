@@ -15,6 +15,7 @@ val publishVersionCode: Int = providers.gradleProperty("APPTRACE_VERSION_CODE").
 val compileSdkVer: Int = providers.gradleProperty("APPTRACE_COMPILE_SDK").get().toInt()
 val minSdkVer: Int = providers.gradleProperty("APPTRACE_MIN_SDK").get().toInt()
 val targetSdkVer: Int = providers.gradleProperty("APPTRACE_TARGET_SDK").get().toInt()
+val javaVersionVer: Int = providers.gradleProperty("APPTRACE_JAVA_VERSION").get().toInt()
 
 extra["apptraceGroup"] = publishGroupId
 extra["apptraceVersionName"] = publishVersionName
@@ -22,7 +23,7 @@ extra["apptraceVersionCode"] = publishVersionCode
 extra["apptraceCompileSdk"] = compileSdkVer
 extra["apptraceMinSdk"] = minSdkVer
 extra["apptraceTargetSdk"] = targetSdkVer
-extra["apptraceJavaVersion"] = JavaVersion.toVersion((findProperty("APPTRACE_JAVA_VERSION") as? String ?: JavaVersion.VERSION_17.toString()).toInt())
+extra["apptraceJavaVersion"] = JavaVersion.toVersion(javaVersionVer)
 
 subprojects {
     group = publishGroupId

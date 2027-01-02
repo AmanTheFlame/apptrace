@@ -10,8 +10,8 @@ val minSdkVer = providers.gradleProperty("APPTRACE_MIN_SDK").get().toInt()
 val generatedVersionDir = layout.buildDirectory.dir("generated/apptraceVersion/commonMain")
 val generateAppTraceVersion by tasks.registering {
     description = "Generates the AppTraceVersion.kt file with the current version name"
-    val versionName = (rootProject.extra["apptraceVersionName"] as? String) ?: "0.0.1"
-    val publishGroupId = (rootProject.extra["apptraceGroup"] as? String) ?: "com.apptrace"
+    val versionName = rootProject.extra["apptraceVersionName"] as String
+    val publishGroupId = rootProject.extra["apptraceGroup"] as String
     inputs.property("versionName", versionName)
     inputs.property("publishGroupId", publishGroupId)
     outputs.dir(generatedVersionDir)
@@ -62,7 +62,7 @@ android {
     compileSdk = compileSdkVer
     defaultConfig { minSdk = minSdkVer }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = rootProject.extra["apptraceJavaVersion"] as JavaVersion
+        targetCompatibility = rootProject.extra["apptraceJavaVersion"] as JavaVersion
     }
 }
