@@ -9,23 +9,12 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
 }
 
-val publishGroupId: String =
-    (findProperty("APPTRACE_GROUP") as? String) ?: "com.github.AmanTheFlame"
-
-val publishVersionName: String =
-    (findProperty("APPTRACE_VERSION_NAME") as? String) ?: "0.0.2"
-
-val publishVersionCode: Int =
-    ((findProperty("APPTRACE_VERSION_CODE") as? String) ?: "2").toInt()
-
-val compileSdkVer: Int =
-    ((findProperty("APPTRACE_COMPILE_SDK") as? String) ?: "35").toInt()
-
-val minSdkVer: Int =
-    ((findProperty("APPTRACE_MIN_SDK") as? String) ?: "24").toInt()
-
-val targetSdkVer: Int =
-    ((findProperty("APPTRACE_TARGET_SDK") as? String) ?: "35").toInt()
+val publishGroupId: String = providers.gradleProperty("APPTRACE_GROUP").get()
+val publishVersionName: String = providers.gradleProperty("APPTRACE_VERSION_NAME").get()
+val publishVersionCode: Int = providers.gradleProperty("APPTRACE_VERSION_CODE").get().toInt()
+val compileSdkVer: Int = providers.gradleProperty("APPTRACE_COMPILE_SDK").get().toInt()
+val minSdkVer: Int = providers.gradleProperty("APPTRACE_MIN_SDK").get().toInt()
+val targetSdkVer: Int = providers.gradleProperty("APPTRACE_TARGET_SDK").get().toInt()
 
 extra["apptraceGroup"] = publishGroupId
 extra["apptraceVersionName"] = publishVersionName
